@@ -1,6 +1,10 @@
 package com.example.spring_boot_api.controller;
 
 import com.example.spring_boot_api.config.JwtService;
+import com.example.spring_boot_api.dto.LoginRequest;
+import com.example.spring_boot_api.dto.LoginResponse;
+
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -19,33 +23,18 @@ public class AuthController {
         this.jwtService = jwtService;
     }
 
-    // DTO para receber username e password
-    public static class LoginRequest {
-        public String username;
-        public String password;
-    }
-
-    // DTO para devolver o token
-    public static class LoginResponse {
-        public String token;
-
-        public LoginResponse(String token) {
-            this.token = token;
-        }
-    }
-
     @PostMapping
-    public LoginResponse login(@RequestBody LoginRequest request) {
+    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
         try {
             Authentication authentication = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(request.username, request.password)
+                    new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
             );
 
             String token = jwtService.generateToken((org.springframework.security.core.userdetails.UserDetails) authentication.getPrincipal());
-            return new LoginResponse(token);
+            return ResponseEntity.ok(new LoginResponse(token));
 
         } catch (AuthenticationException e) {
-            throw new RuntimeException("Credenciais inválidas");
+            return ResponseEntity.status(401).body(new LoginResponse("Credenciais inválidas"));
         }
     }
 }

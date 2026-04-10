@@ -2,6 +2,9 @@ package com.example.spring_boot_api.controller;
 
 import com.example.spring_boot_api.model.Usuario;
 import com.example.spring_boot_api.service.UsuarioService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
 
 import org.springframework.web.bind.annotation.RestController; // Marca uma classe como controller REST
@@ -28,7 +31,7 @@ public class UsuarioController {
     }
 
     @PostMapping
-    public ResponseEntity<Usuario> criarUsuario(@RequestBody Usuario usuario) {
+    public ResponseEntity<Usuario> criarUsuario(@Valid @RequestBody Usuario usuario) {
         Usuario salvo = usuarioService.salvar(usuario);
         return ResponseEntity.ok(salvo);
     }
